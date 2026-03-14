@@ -1,0 +1,167 @@
+================================================================================
+CAMBIOS REALIZADOS - ARQ_lim/src/Infrastructure/Data/BadDb.cs
+================================================================================
+Basado en comentarios de SonarQube
+
+--------------------------------------------------------------------------------
+CAMBIO 1: Eliminación de secretos hardcodeados
+--------------------------------------------------------------------------------
+Problema: Revocar el secreto - Nunca codificar secretos, ni siquiera valores por defecto.
+Solución: Usar variable de entorno para la contraseña de la base de datos.
+
+CÓDIGO ANTIGUO:
+    public static string ConnectionString = "Server=localhost;Database=master;User Id=sa;Password=SuperSecret123!;TrustServerCertificate=True";
+
+CÓDIGO NUEVO:
+    private static readonly string _connectionString = string.Format(
+        "Server=localhost;Database=master;User Id=sa;Password={0};TrustServerCertificate=True",
+        Environment.GetEnvironmentVariable("DB_PASSWORD") ?? string.Empty);
+
+--------------------------------------------------------------------------------
+CAMBIO 2: Credenciales en variable de entorno
+--------------------------------------------------------------------------------
+Problema: Las credenciales deben estar en archivo de configuración no versionado, base de datos o servicio de gestión de secretos del proveedor cloud.
+
+CÓDIGO ANTIGUO:
+    public static string ConnectionString = "Server=localhost;Database=master;User Id=sa;Password=SuperSecret123!;TrustServerCertificate=True";
+
+CÓDIGO NUEVO:
+    private static readonly string _connectionString = string.Format(
+        "Server=localhost;Database=master;User Id=sa;Password={0};TrustServerCertificate=True",
+        Environment.GetEnvironmentVariable("DB_PASSWORD") ?? string.Empty);
+
+--------------------------------------------------------------------------------
+CAMBIO 3: Cambiar visibilidad de ConnectionString
+--------------------------------------------------------------------------------
+Problema: Cambiar la visibilidad de ConnectionString o hacerla const o readonly.
+
+CÓDIGO ANTIGUO:
+    public static string ConnectionString = "Server=localhost;Database=master;User Id=sa;Password=SuperSecret123!;TrustServerCertificate=True";
+
+CÓDIGO NUEVO:
+    private static readonly string _connectionString = string.Format(
+        "Server=localhost;Database=master;User Id=sa;Password={0};TrustServerCertificate=True",
+        Environment.GetEnvironmentVariable("DB_PASSWORD") ?? string.Empty);
+
+    public static string ConnectionString => _connectionString;
+
+--------------------------------------------------------------------------------
+CAMBIO 4: Encapsulación del campo
+--------------------------------------------------------------------------------
+Problema: Hacer el campo private y encapsularlo en una propiedad public.
+
+CÓDIGO ANTIGUO:
+    public static string ConnectionString = "Server=localhost;Database=master;User Id=sa;Password=SuperSecret123!;TrustServerCertificate=True";
+
+CÓDIGO NUEVO:
+    private static readonly string _connectionString = string.Format(
+        "Server=localhost;Database=master;User Id=sa;Password={0};TrustServerCertificate=True",
+        Environment.GetEnvironmentVariable("DB_PASSWORD") ?? string.Empty);
+
+    public static string ConnectionString => _connectionString;
+
+--------------------------------------------------------------------------------
+CAMBIO 5: Eliminación de using duplicados
+--------------------------------------------------------------------------------
+Problema: Usings duplicados en el archivo.
+
+CÓDIGO ANTIGUO:
+using System;
+using System.Data;
+using System.Data.SqlClient;
+
+namespace Infrastructure.Data;
+
+using System.Data;
+using System.Data.SqlClient;
+
+CÓDIGO NUEVO:
+using System;
+using System.Data;
+using System.Data.SqlClient;
+
+namespace Infrastructure.Data;
+
+--------------------------------------------------------------------------------
+CAMBIO 6: Corrección de llaves de cierre
+--------------------------------------------------------------------------------
+Problema: Llave de cierre del método ExecuteReaderUnsafe mal indentada.
+
+CÓDIGO ANTIGUO:
+        return cmd.ExecuteReader(); 
+}
+
+CÓDIGO NUEVO:
+        return cmd.ExecuteReader();
+    }
+}
+
+================================================================================
+ARCHIVO COMPLETO - CÓDIGO ANTIGUO
+================================================================================
+
+using System;
+using System.Data;
+using System.Data.SqlClient;
+
+namespace Infrastructure.Data;
+
+using System.Data;
+using System.Data.SqlClient;
+
+public static class BadDb
+{
+    public static string ConnectionString = "Server=localhost;Database=master;User Id=sa;Password=SuperSecret123!;TrustServerCertificate=True";
+
+
+    public static int ExecuteNonQueryUnsafe(string sql)
+    {
+        var conn = new SqlConnection(ConnectionString);
+        var cmd = new SqlCommand(sql, conn);
+        conn.Open();
+        return cmd.ExecuteNonQuery();
+    }
+
+    public static IDataReader ExecuteReaderUnsafe(string sql)
+    {
+        var conn = new SqlConnection(ConnectionString);
+        var cmd = new SqlCommand(sql, conn);
+        conn.Open();
+        return cmd.ExecuteReader(); 
+}
+}
+
+================================================================================
+ARCHIVO COMPLETO - CÓDIGO NUEVO
+================================================================================
+
+using System;
+using System.Data;
+using System.Data.SqlClient;
+
+namespace Infrastructure.Data;
+
+public static class BadDb
+{
+    private static readonly string _connectionString = string.Format(
+        "Server=localhost;Database=master;User Id=sa;Password={0};TrustServerCertificate=True",
+        Environment.GetEnvironmentVariable("DB_PASSWORD") ?? string.Empty);
+
+    public static string ConnectionString => _connectionString;
+
+    public static int ExecuteNonQueryUnsafe(string sql)
+    {
+        var conn = new SqlConnection(ConnectionString);
+        var cmd = new SqlCommand(sql, conn);
+        conn.Open();
+        return cmd.ExecuteNonQuery();
+    }
+
+    public static IDataReader ExecuteReaderUnsafe(string sql)
+    {
+        var conn = new SqlConnection(ConnectionString);
+        var cmd = new SqlCommand(sql, conn);
+        conn.Open();
+        return cmd.ExecuteReader();
+    }
+}
