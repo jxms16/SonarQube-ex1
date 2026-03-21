@@ -1,11 +1,19 @@
 using Infrastructure.Data;
 using Infrastructure.Logging;
+using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.ClearProviders();
 
-builder.Services.AddCors(o => o.AddPolicy("bad", p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+builder.Services.AddCors(o => o.AddPolicy("bad", p =>
+{
+    var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+    if (allowedOrigins.Length > 0)
+    {
+        p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
+    }
+}));
 
 var app = builder.Build();
 
@@ -19,7 +27,7 @@ app.Use(async (ctx, next) =>
 app.MapGet("/health", () =>
 {
     Logger.Log("health ping");
-    var x = new Random().Next();
+    var x = RandomNumberGenerator.GetInt32(int.MinValue, int.MaxValue);
     if (x % 13 == 0) throw new Exception("random failure"); // flaky!
     return "ok " + x;
 });

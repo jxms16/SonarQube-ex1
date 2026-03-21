@@ -211,3 +211,61 @@ PASSWORD EN TEXTO PLANO QUITADA EN
 --------------------------------------------------------------------------------
 ARQ_lim/src/WebApi/Program.cs
 ARQ_lim/src/WebApi/appsettings.json
+
+================================================================================
+CAMBIOS REALIZADOS - ARQ_lim/src/Domain/Services/OrderService.cs y ARQ_lim/src/WebApi/Program.cs
+================================================================================
+--------------------------------------------------------------------------------
+CAMBIO 10: PRNG seguro para ID de orden
+--------------------------------------------------------------------------------
+Problema: Uso de generador pseudorandom no seguro para generar identificadores.
+
+CÓDIGO ANTIGUO:
+var o = new Order { Id = new Random().Next(1, 9999999), CustomerName = customer, ProductName = product, Quantity = qty, UnitPrice = price };
+
+CÓDIGO NUEVO:
+var o = new Order { Id = RandomNumberGenerator.GetInt32(1, 9999999), CustomerName = customer, ProductName = product, Quantity = qty, UnitPrice = price };
+
+--------------------------------------------------------------------------------
+CAMBIO 11: PRNG seguro en endpoint /health
+--------------------------------------------------------------------------------
+Problema: Uso de generador pseudorandom no seguro en endpoint.
+
+CÓDIGO ANTIGUO:
+var x = new Random().Next();
+
+CÓDIGO NUEVO:
+var x = RandomNumberGenerator.GetInt32(int.MinValue, int.MaxValue);
+
+--------------------------------------------------------------------------------
+CAMBIO 12: Política CORS menos permisiva
+--------------------------------------------------------------------------------
+Problema: Política CORS permitía cualquier origen, cabecera y método.
+
+CÓDIGO ANTIGUO:
+builder.Services.AddCors(o => o.AddPolicy("bad", p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+
+CÓDIGO NUEVO:
+builder.Services.AddCors(o => o.AddPolicy("bad", p =>
+{
+    var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+    if (allowedOrigins.Length > 0)
+    {
+        p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
+    }
+}));
+
+--------------------------------------------------------------------------------
+CAMBIO 13: Configuración de orígenes permitidos CORS
+--------------------------------------------------------------------------------
+Problema: Definir orígenes explícitos para la política CORS.
+
+CÓDIGO ANTIGUO:
+No existía sección Cors:AllowedOrigins en appsettings.json.
+
+CÓDIGO NUEVO:
+  "Cors": {
+    "AllowedOrigins": [
+      "https://localhost:5001"
+    ]
+  },
