@@ -269,3 +269,124 @@ CÓDIGO NUEVO:
       "https://localhost:5001"
     ]
   },
+
+================================================================================
+CAMBIOS REALIZADOS - UseCase, Entidades, Servicios, Logger, Controller y Program
+================================================================================
+--------------------------------------------------------------------------------
+CAMBIO 14: Método Execute estático en CreateOrderUseCase
+--------------------------------------------------------------------------------
+Problema: Se requiere que Execute sea estático.
+
+CÓDIGO ANTIGUO:
+public Order Execute(string customer, string product, int qty, decimal price)
+
+CÓDIGO NUEVO:
+public static Order Execute(string customer, string product, int qty, decimal price)
+
+--------------------------------------------------------------------------------
+CAMBIO 15: Uso estático de Execute en Program.cs
+--------------------------------------------------------------------------------
+Problema: Ajustar invocación al método estático.
+
+CÓDIGO ANTIGUO:
+var uc = new CreateOrderUseCase();
+var order = uc.Execute(customer, product, qty, price);
+
+CÓDIGO NUEVO:
+var order = CreateOrderUseCase.Execute(customer, product, qty, price);
+
+--------------------------------------------------------------------------------
+CAMBIO 16: Encapsulación de campos en Order.cs
+--------------------------------------------------------------------------------
+Problema: Los campos públicos deben ser privados y expuestos por propiedades públicas.
+
+CÓDIGO ANTIGUO:
+public int Id;
+public string CustomerName;
+public string ProductName;
+public int Quantity;
+public decimal UnitPrice;
+
+CÓDIGO NUEVO:
+private int _id;
+private string _customerName = string.Empty;
+private string _productName = string.Empty;
+private int _quantity;
+private decimal _unitPrice;
+
+public int Id { get => _id; set => _id = value; }
+public string CustomerName { get => _customerName; set => _customerName = value; }
+public string ProductName { get => _productName; set => _productName = value; }
+public int Quantity { get => _quantity; set => _quantity = value; }
+public decimal UnitPrice { get => _unitPrice; set => _unitPrice = value; }
+
+--------------------------------------------------------------------------------
+CAMBIO 17: LastOrders privado, readonly e inmutable hacia afuera
+--------------------------------------------------------------------------------
+Problema: Campo estático público mutable.
+
+CÓDIGO ANTIGUO:
+public static List<Order> LastOrders = new List<Order>();
+LastOrders.Add(o);
+
+CÓDIGO NUEVO:
+private static readonly List<Order> _lastOrders = new List<Order>();
+public static IReadOnlyList<Order> LastOrders => _lastOrders.AsReadOnly();
+_lastOrders.Add(o);
+
+--------------------------------------------------------------------------------
+CAMBIO 18: Enabled encapsulado en Logger
+--------------------------------------------------------------------------------
+Problema: Campo estático público mutable.
+
+CÓDIGO ANTIGUO:
+public static bool Enabled = true;
+
+CÓDIGO NUEVO:
+private static bool _enabled = true;
+public static bool Enabled
+{
+    get => _enabled;
+    set => _enabled = value;
+}
+
+--------------------------------------------------------------------------------
+CAMBIO 19: Manejo explícito de excepción en Logger.Try
+--------------------------------------------------------------------------------
+Problema: Bloque catch vacío.
+
+CÓDIGO ANTIGUO:
+try { a(); } catch { }
+
+CÓDIGO NUEVO:
+try
+{
+    a();
+}
+catch (Exception ex)
+{
+    Log("Logger.Try ignored exception: " + ex.Message);
+}
+
+--------------------------------------------------------------------------------
+CAMBIO 20: Reemplazo de método DoNothing por constante
+--------------------------------------------------------------------------------
+Problema: Método que retorna literal constante.
+
+CÓDIGO ANTIGUO:
+public string DoNothing() => "This controller does nothing. Endpoints are in Program.cs";
+
+CÓDIGO NUEVO:
+public const string Message = "This controller does nothing. Endpoints are in Program.cs";
+
+--------------------------------------------------------------------------------
+CAMBIO 21: Excepción específica en Program.cs
+--------------------------------------------------------------------------------
+Problema: No lanzar System.Exception desde código de usuario.
+
+CÓDIGO ANTIGUO:
+if (x % 13 == 0) throw new Exception("random failure");
+
+CÓDIGO NUEVO:
+if (x % 13 == 0) throw new InvalidOperationException("random failure");
