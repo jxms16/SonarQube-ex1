@@ -390,3 +390,124 @@ if (x % 13 == 0) throw new Exception("random failure");
 
 CÓDIGO NUEVO:
 if (x % 13 == 0) throw new InvalidOperationException("random failure");
+
+================================================================================
+CAMBIOS REALIZADOS - Ajustes de clases estáticas y auto-propiedades
+================================================================================
+--------------------------------------------------------------------------------
+CAMBIO 22: Clase estática en CreateOrderUseCase
+--------------------------------------------------------------------------------
+Problema: Clase con solo métodos estáticos debe ser static o tener constructor protected.
+
+CÓDIGO ANTIGUO:
+public class CreateOrderUseCase
+
+CÓDIGO NUEVO:
+public static class CreateOrderUseCase
+
+--------------------------------------------------------------------------------
+CAMBIO 23: Auto-propiedad para Id en Order.cs
+--------------------------------------------------------------------------------
+Problema: Convertir propiedad con backing field a auto-implementada.
+
+CÓDIGO ANTIGUO:
+private int _id;
+public int Id
+{
+    get => _id;
+    set => _id = value;
+}
+
+CÓDIGO NUEVO:
+public int Id { get; set; }
+
+--------------------------------------------------------------------------------
+CAMBIO 24: Auto-propiedad para CustomerName en Order.cs
+--------------------------------------------------------------------------------
+Problema: Convertir propiedad con backing field a auto-implementada.
+
+CÓDIGO ANTIGUO:
+private string _customerName = string.Empty;
+public string CustomerName
+{
+    get => _customerName;
+    set => _customerName = value;
+}
+
+CÓDIGO NUEVO:
+public string CustomerName { get; set; } = string.Empty;
+
+--------------------------------------------------------------------------------
+CAMBIO 25: Auto-propiedad para ProductName en Order.cs
+--------------------------------------------------------------------------------
+Problema: Convertir propiedad con backing field a auto-implementada.
+
+CÓDIGO ANTIGUO:
+private string _productName = string.Empty;
+public string ProductName
+{
+    get => _productName;
+    set => _productName = value;
+}
+
+CÓDIGO NUEVO:
+public string ProductName { get; set; } = string.Empty;
+
+--------------------------------------------------------------------------------
+CAMBIO 26: Auto-propiedad para Quantity en Order.cs
+--------------------------------------------------------------------------------
+Problema: Convertir propiedad con backing field a auto-implementada.
+
+CÓDIGO ANTIGUO:
+private int _quantity;
+public int Quantity
+{
+    get => _quantity;
+    set => _quantity = value;
+}
+
+CÓDIGO NUEVO:
+public int Quantity { get; set; }
+
+--------------------------------------------------------------------------------
+CAMBIO 27: Auto-propiedad para UnitPrice en Order.cs
+--------------------------------------------------------------------------------
+Problema: Convertir propiedad con backing field a auto-implementada.
+
+CÓDIGO ANTIGUO:
+private decimal _unitPrice;
+public decimal UnitPrice
+{
+    get => _unitPrice;
+    set => _unitPrice = value;
+}
+
+CÓDIGO NUEVO:
+public decimal UnitPrice { get; set; }
+
+--------------------------------------------------------------------------------
+CAMBIO 28: Auto-propiedad para Enabled en Logger.cs
+--------------------------------------------------------------------------------
+Problema: Convertir propiedad con backing field a auto-implementada.
+
+CÓDIGO ANTIGUO:
+private static bool _enabled = true;
+public static bool Enabled
+{
+    get => _enabled;
+    set => _enabled = value;
+}
+
+CÓDIGO NUEVO:
+public static bool Enabled { get; set; } = true;
+
+--------------------------------------------------------------------------------
+CAMBIO 29: Clase estática en OrdersController
+--------------------------------------------------------------------------------
+Problema: Clase utilitaria debe ser static o tener constructor protected.
+
+CÓDIGO ANTIGUO:
+public class OrdersController /* No ControllerBase, no attributes: unused on purpose */
+
+CÓDIGO NUEVO:
+public static class OrdersController /* No ControllerBase, no attributes: unused on purpose */

@@ -4,12 +4,7 @@ namespace Infrastructure.Logging;
 
 public static class Logger
 {
-    private static bool _enabled = true;
-    public static bool Enabled
-    {
-        get => _enabled;
-        set => _enabled = value;
-    }
+    public static bool Enabled { get; set; } = true;
 
     public static void Log(string message)
     {
