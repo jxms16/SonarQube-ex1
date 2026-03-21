@@ -1,7 +1,6 @@
 ================================================================================
 CAMBIOS REALIZADOS - ARQ_lim/src/Infrastructure/Data/BadDb.cs
 ================================================================================
-Basado en comentarios de SonarQube
 
 --------------------------------------------------------------------------------
 CAMBIO 1: Eliminación de secretos hardcodeados
@@ -165,3 +164,50 @@ public static class BadDb
         return cmd.ExecuteReader();
     }
 }
+
+================================================================================
+CAMBIOS REALIZADOS - ARQ_lim/src/WebApi/Program.cs y ARQ_lim/src/WebApi/appsettings.json
+================================================================================
+--------------------------------------------------------------------------------
+CAMBIO 7: Eliminación de password hardcodeado en Program.cs
+--------------------------------------------------------------------------------
+Problema: Password de base de datos expuesto en código fuente.
+
+CÓDIGO ANTIGUO:
+BadDb.ConnectionString = app.Configuration["ConnectionStrings:Sql"]
+    ?? "Server=localhost;Database=master;User Id=sa;Password=SuperSecret123!;TrustServerCertificate=True";
+
+CÓDIGO NUEVO:
+Línea eliminada para evitar fallback con secreto hardcodeado.
+
+--------------------------------------------------------------------------------
+CAMBIO 8: Eliminación de password hardcodeado en appsettings.json
+--------------------------------------------------------------------------------
+Problema: Password de base de datos expuesto en archivo de configuración versionado.
+
+CÓDIGO ANTIGUO:
+  "ConnectionStrings": {
+    "Sql": "Server=localhost;Database=master;User Id=sa;Password=SuperSecret123!;TrustServerCertificate=True"
+  },
+
+CÓDIGO NUEVO:
+  "ConnectionStrings": {
+    "Sql": "Server=localhost;Database=master;User Id=sa;TrustServerCertificate=True"
+  },
+
+--------------------------------------------------------------------------------
+CAMBIO 9: Ejecutar la aplicación con RunAsync
+--------------------------------------------------------------------------------
+Problema: Se solicita usar Await RunAsync en lugar de Run.
+
+CÓDIGO ANTIGUO:
+app.Run();
+
+CÓDIGO NUEVO:
+await app.RunAsync();
+
+--------------------------------------------------------------------------------
+PASSWORD EN TEXTO PLANO QUITADA EN
+--------------------------------------------------------------------------------
+ARQ_lim/src/WebApi/Program.cs
+ARQ_lim/src/WebApi/appsettings.json
